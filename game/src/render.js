@@ -195,11 +195,12 @@ export function drawFighter(ctx, f, time) {
   ctx.fillRect(-4, -h * 0.28, 8, h * 0.2);
   ctx.restore();
 
-  // Head.
+  // Head (radius scales with the fighter, so the bigger golem reads bigger).
   const headX = 4;
+  const headR = Math.max(16, h * 0.11);
   ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.arc(headX, headY, 17, 0, Math.PI * 2);
+  ctx.arc(headX, headY, headR, 0, Math.PI * 2);
   ctx.fill();
   if (f.def.id === 'ember') {
     // Fox ears.
@@ -229,7 +230,7 @@ export function drawFighter(ctx, f, time) {
     ctx.fillRect(headX + 4, headY - 4, 8, 2);
   } else {
     ctx.beginPath();
-    ctx.arc(headX + 8, headY - 3, 3.4, 0, Math.PI * 2);
+    ctx.arc(headX + 8, headY - 3, Math.max(3, headR * 0.2), 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -334,57 +335,59 @@ function healthBar(ctx, x, y, w, h, fraction, color, flip) {
   ctx.fillStyle = grad;
   if (flip) ctx.fillRect(x + w - fw, y, fw, h);
   else ctx.fillRect(x, y, fw, h);
-  // Damage flash line at the bar's edge.
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  if (flip) ctx.fillRect(x + w - fw - 2, y, 2, h);
-  else ctx.fillRect(x + fw, y, 2, h);
+  // Damage flash line at the bar's edge (hidden when the bar is empty).
+  if (fw > 4) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    if (flip) ctx.fillRect(x + w - fw - 2, y, 2, h);
+    else ctx.fillRect(x + fw, y, 2, h);
+  }
 }
 
 function drawHud(ctx, game) {
   const { ember, rime } = game.fighters;
   const barW = 470;
-  const barY = 34;
+  const barY = 30;
   // Names.
   ctx.textAlign = 'left';
   ctx.font = 'bold 26px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#ffb347';
-  ctx.fillText('EMBER', 48, 26);
+  ctx.fillText('EMBER', 48, 24);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#7fe3ff';
-  ctx.fillText('RIME', W - 48, 26);
+  ctx.fillText('RIME', W - 48, 24);
   // Health bars (Ember drains right-to-left from the left side's right edge).
   healthBar(ctx, 48, barY, barW, 22, ember.health / MATCH.maxHealth, '#ff7a2f', false);
   healthBar(ctx, W - 48 - barW, barY, barW, 22, rime.health / MATCH.maxHealth, '#37b6f2', true);
-  // Round pips.
-  for (let i = 0; i < MATCH.roundsToWin; i++) {
-    ctx.fillStyle = i < ember.roundsWon ? '#ffb347' : 'rgba(255,255,255,0.18)';
-    ctx.beginPath(); ctx.arc(60 + i * 26, 74, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = i < rime.roundsWon ? '#7fe3ff' : 'rgba(255,255,255,0.18)';
-    ctx.beginPath(); ctx.arc(W - 60 - i * 26, 74, 8, 0, Math.PI * 2); ctx.fill();
-  }
   // Timer in the middle.
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.beginPath(); ctx.arc(W / 2, 56, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W / 2, 52, 30, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#ffd166';
   ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(W / 2, 56, 30, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, 52, 30, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 30px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(String(Math.max(0, Math.ceil(game.timerSeconds))), W / 2, 66);
+  ctx.fillText(String(Math.max(0, Math.ceil(game.timerSeconds))), W / 2, 62);
   // Meter bars under the health bars.
-  meterBar(ctx, 48, 66, barW, 8, ember.meter / MATCH.maxMeter, '#ffb347', false);
-  meterBar(ctx, W - 48 - barW, 66, barW, 8, rime.meter / MATCH.maxMeter, '#7fe3ff', true);
+  meterBar(ctx, 48, 58, barW, 8, ember.meter / MATCH.maxMeter, '#ffb347', false);
+  meterBar(ctx, W - 48 - barW, 58, barW, 8, rime.meter / MATCH.maxMeter, '#7fe3ff', true);
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.textAlign = 'left';
-  ctx.fillText('METER — SPECIAL READY AT 50', 48, 86);
+  ctx.fillText('METER — SPECIAL READY AT 50', 48, 82);
   ctx.textAlign = 'right';
-  ctx.fillText('METER — SPECIAL READY AT 50', W - 48, 86);
+  ctx.fillText('METER — SPECIAL READY AT 50', W - 48, 82);
+  // Round pips, under the meter labels so nothing overlaps.
+  for (let i = 0; i < MATCH.roundsToWin; i++) {
+    ctx.fillStyle = i < ember.roundsWon ? '#ffb347' : 'rgba(255,255,255,0.18)';
+    ctx.beginPath(); ctx.arc(60 + i * 26, 98, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = i < rime.roundsWon ? '#7fe3ff' : 'rgba(255,255,255,0.18)';
+    ctx.beginPath(); ctx.arc(W - 60 - i * 26, 98, 8, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.textAlign = 'center';
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#ffd166';
-  ctx.fillText(`ROUND ${game.round}`, W / 2, 108);
+  ctx.fillText(`ROUND ${game.round}`, W / 2, 100);
 }
 
 function meterBar(ctx, x, y, w, h, fraction, color, flip) {

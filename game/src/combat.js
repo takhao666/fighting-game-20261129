@@ -148,7 +148,7 @@ export class Combat {
         vy: Math.sin(angle) * v - 1,
         life: 14 + Math.floor(Math.random() * 12),
         maxLife: 26,
-        size: 2 + Math.random() * 4,
+        size: 3 + Math.random() * 5, // chunky sparks, readable at a glance
         color,
       });
     }

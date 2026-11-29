@@ -43,15 +43,16 @@ export function applyShot(game, name) {
       rime.state = FighterState.HITSTUN;
       rime.stateFrames = 14;
       rime.flashFrames = 6;
-      combat.burst(668, rime.y - 100, '#ffb347', 18, 5);
-      combat.burst(668, rime.y - 100, '#ffffff', 6, 3);
+      combat.burst(668, rime.y - 100, '#ffb347', 26, 7);
+      combat.burst(668, rime.y - 100, '#ffffff', 10, 4);
+      combat.burst(668, rime.y - 100, '#ffd166', 12, 3);
       return true;
     }
     case 'special': {
       // Rime's Shard Volley flying at Ember while Ember throws Foxfire back.
       midFight();
-      ember.x = 430;
-      rime.x = 880;
+      ember.x = 470;
+      rime.x = 810;
       ember.health = 78;
       rime.health = 55;
       ember.meter = 12;
